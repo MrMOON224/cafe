@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order - Serene Brews</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">Serene Brews</div>
+        <div class="menu-toggle" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></div>
+        <div class="nav-links">
+            <a href="index.html">Home (ပင်မ)</a>
+            <a href="menus.html">Menu (မီနူး)</a>
+            <a href="track.html">Status (အော်ဒါ)</a>
+        </div>
+    </nav>
+
+    <header class="section" style="padding-top: 120px; text-align: center;">
+        <h2>Complete Your Order <span
+                style="font-size: 0.6em; color: var(--text-secondary); font-weight: 400;">(အော်ဒါတင်ရန်)</span></h2>
+    </header>
+
+    <main class="section" style="max-width: 800px; margin: 0 auto;">
+        <div id="order-summary" class="specialty-row" style="margin-bottom: 40px; display: none;">
+            <!-- Selected Item will be shown here -->
+        </div>
+
+        <form id="order-form" style="text-align: left; max-width: 100%;">
+            <div class="form-group">
+                <label>Phone Number (ဖုန်းနံပါတ်)</label>
+                <input type="tel" id="user-phone" placeholder="09xxxxxxx" required>
+            </div>
+
+            <div class="form-group">
+                <label>Delivery Address (လိပ်စာ)</label>
+                <textarea id="user-address" rows="3" placeholder="Enter your full address..." required></textarea>
+            </div>
+
+            <div style="margin-bottom: 30px;">
+                <button type="button" id="get-location"
+                    style="width: 100%; background: #f0f7f4; color: var(--accent-color); border: 2px dashed var(--accent-color); padding: 15px; border-radius: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;">
+                    <span><i class="fa-solid fa-location-crosshairs"></i></span> Share Location for Faster Delivery
+                    (မြေပုံနှိပ်ပြီးလိပ်စာပေးပါ)
+                </button>
+                <p id="location-status" style="font-size: 0.8rem; color: #888; margin-top: 5px;"></p>
+            </div>
+
+            <div id="payment-method"
+                style="margin-bottom: 30px; padding: 20px; background: var(--bg-alt); border-radius: 12px;">
+                <h4 style="margin-bottom: 10px;">Payment Method (ငွေပေးချေမှု)</h4>
+                <p>Cash on Delivery (ပစ္စည်းရောက်မှ ငွေချေစနစ်)</p>
+            </div>
+
+            <input type="hidden" id="item-id">
+            <input type="hidden" id="item-price">
+
+            <button type="submit" class="cta-link" style="width: 100%;">Confirm Order (တင်မည်)</button>
+        </form>
+
+        <div id="success-msg" style="display: none; text-align: center; padding: 40px;">
+            <h3 style="color: var(--accent-leaf);">Order Received! (အောင်မြင်ပါသည်)</h3>
+            <p>We are preparing your tea. You can track your order status now.</p>
+            <a href="track.html" class="cta-link">Track Order (အခြေအနေကြည့်ရန်)</a>
+        </div>
+    </main>
+
+    <footer>
+        <div>Serene Brews &copy; 2024</div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const itemId = urlParams.get('id');
+        const checkoutCart = JSON.parse(sessionStorage.getItem('checkoutCart') || 'null');
+        let userLocation = null;
+
+        // Load either single item or cart
+        if (checkoutCart && checkoutCart.length > 0) {
+            // Cart checkout
+            const totalPrice = checkoutCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('order-summary').style.display = 'block';
+            document.getElementById('order-summary').innerHTML = `
+                <div style="flex: 1;">
+                    <h3 style="margin-bottom: 15px;">Your Cart (${checkoutCart.length} items)</h3>
+                    ${checkoutCart.map(item => `
+                        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
+                            <span>${item.name} x${item.quantity}</span>
+                            <span style="font-weight: 600;">${item.price * item.quantity} Ks</span>
+                        </div>
+                    `).join('')}
+                    <div style="display: flex; justify-content: space-between; padding: 15px 0; font-size: 1.2rem; font-weight: bold; color: var(--accent-color);">
+                        <span>Total:</span>
+                        <span>${totalPrice} Ks</span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('item-price').value = totalPrice;
+
+            // Load saved user info
+            document.getElementById('user-phone').value = localStorage.getItem('user-phone') || '';
+            document.getElementById('user-address').value = localStorage.getItem('user-address') || '';
+        } else if (itemId) {
+            // Single item checkout
+            async function loadSelectedItem() {
+                const { data, error } = await _supabase
+                    .from('menu_items')
+                    .select('*')
+                    .eq('id', itemId)
+                    .single();
+
+                if (error || !data) {
+                    console.error('Error:', error);
+                    document.getElementById('order-form').innerHTML = '<p style="text-align:center;">Please select an item from the menu first.</p>';
+                    return;
+                }
+
+                const summary = document.getElementById('order-summary');
+                summary.style.display = 'flex';
+                summary.className = 'order-card';
+                summary.innerHTML = `
+                    <img src="${data.image_url || 'https://placehold.co/150x150?text=No+Image'}" class="order-card-image">
+                    <div class="specialty-info">
+                        <h3>${data.name_mm}</h3>
+                        <p>${data.description_mm || ''}</p>
+                        <div class="specialty-price" style="margin-top: 15px; font-size: 1.5rem;">${data.price} Ks</div>
+                    </div>
+                `;
+
+                document.getElementById('item-id').value = data.id;
+                document.getElementById('item-price').value = data.price;
+
+                // Load saved user info from local storage
+                document.getElementById('user-phone').value = localStorage.getItem('user-phone') || '';
+                document.getElementById('user-address').value = localStorage.getItem('user-address') || '';
+            }
+            loadSelectedItem();
+        }
+
+        // Geolocation
+        document.getElementById('get-location').addEventListener('click', () => {
+            const status = document.getElementById('location-status');
+            if (!navigator.geolocation) {
+                status.textContent = "Geolocation is not supported by your browser.";
+                status.style.color = "red";
+            } else {
+                status.textContent = "Locating...";
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        status.textContent = `✓ Location captured: ${userLocation.lat.toFixed(6)}, ${userLocation.lng.toFixed(6)}`;
+                        status.style.color = "var(--accent-leaf)";
+                    },
+                    () => {
+                        status.textContent = "Unable to retrieve your location.";
+                        status.style.color = "red";
+                    }
+                );
+            }
+        });
+
+        // Form Submit
+        document.getElementById('order-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.textContent = "Processing...";
+
+            const phone = document.getElementById('user-phone').value;
+            const address = document.getElementById('user-address').value;
+            const price = document.getElementById('item-price').value;
+
+            // Save for next time
+            localStorage.setItem('user-phone', phone);
+            localStorage.setItem('user-address', address);
+
+            // Prepare items array
+            let items;
+            if (checkoutCart && checkoutCart.length > 0) {
+                items = checkoutCart.map(item => ({ id: item.id, qty: item.quantity, name: item.name }));
+            } else {
+                items = [{ id: itemId, qty: 1 }];
+            }
+
+            const { data, error } = await _supabase
+                .from('orders')
+                .insert([{
+                    customer_phone: phone,
+                    address: address,
+                    items: items,
+                    total_price: parseInt(price),
+                    status: 'pending',
+                    geolocation: userLocation ? `POINT(${userLocation.lng} ${userLocation.lat})` : null
+                }])
+                .select();
+
+            if (error) {
+                alert('Order failed. Please try again.');
+                console.error(error);
+                btn.disabled = false;
+                btn.textContent = "Confirm Order (တင်မည်)";
+            } else {
+                document.getElementById('order-form').style.display = 'none';
+                document.getElementById('order-summary').style.display = 'none';
+                const successMsg = document.getElementById('success-msg');
+                successMsg.style.display = 'block';
+                successMsg.classList.add('success-animation');
+
+                // Store order ID for tracking
+                localStorage.setItem('last-order-id', data[0].id);
+
+                // Clear cart
+                if (checkoutCart) {
+                    sessionStorage.removeItem('checkoutCart');
+                    localStorage.removeItem('teaShopCart');
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

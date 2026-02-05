@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serene Brews</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">Serene Brews</div>
+        <div class="menu-toggle" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></div>
+        <div class="nav-links">
+            <a href="index.html">Home (ပင်မ)</a>
+            <a href="menus.html">Menu (မီနူး)</a>
+            <a href="track.html">Status (အော်ဒါ)</a>
+            <a href="vibes.html">Stories</a>
+            <a href="feedback.html">Feedback</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+        <div class="hero-text">
+            <h1>Simplicity & Quality<br><span style="font-size: 0.6em; color: var(--text-secondary);">ရိုးရှင်းမှုနှင့်
+                    အရည်အသွေး</span></h1>
+            <p style="margin: 20px 0;">
+                Experience the finest tea and traditional food.<br>
+                <span style="color: #666; font-size: 0.9em;">အကောင်းဆုံးသော အရသာ</span>
+            </p>
+            <a href="menus.html" class="cta-link">Full Menu (မီနူးကြည့်ရန်) &rarr;</a>
+        </div>
+    </header>
+    <br><br><br><br><br><br>
+
+    <!-- Full Width Vibe Slider -->
+    <!-- Full Width Vibe Slider -->
+    <div class="slider-container" id="vibe-slider">
+        <div class="slide">
+            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=2047&auto=format&fit=crop"
+                alt="Vibe 1">
+            <div class="slide-caption">
+                <h3>Peaceful Environment</h3>
+                <p>အေးချမ်းတိတ်ဆိတ်သော နေရာ</p>
+            </div>
+        </div>
+        <div class="slide">
+            <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?q=80&w=2070&auto=format&fit=crop"
+                alt="Vibe 2">
+            <div class="slide-caption">
+                <h3>Premium Tea</h3>
+                <p>အရည်အသွေးမြင့် လက်ဖက်ရည်</p>
+            </div>
+        </div>
+        <div class="slide">
+            <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?q=80&w=1974&auto=format&fit=crop"
+                alt="Vibe 3">
+            <div class="slide-caption">
+                <h3>Fresh Ingredients</h3>
+                <p>လတ်ဆတ်သော အစားအစာများ</p>
+            </div>
+        </div>
+        <div class="slide">
+            <img src="https://images.unsplash.com/photo-1576092762791-dd9e2220abd1?q=80&w=2070&auto=format&fit=crop"
+                alt="Vibe 4">
+            <div class="slide-caption">
+                <h3>Relax & Enjoy</h3>
+                <p>စိတ်လက်အပန်းဖြေပါ</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Specialties (Dynamic from Supabase) -->
+    <section class="section">
+        <h2>Today's Highlights <span style="font-size: 0.6em; font-weight: normal; color: #555;">(ယနေ့အထူး)</span></h2>
+
+        <div id="specialties-container">
+            <!-- Loading Skeletons -->
+            <div id="skeleton-container">
+                <div class="specialty-row" style="opacity: 0.7;">
+                    <div class="skeleton specialty-img"></div>
+                    <div class="specialty-info" style="width: 100%;">
+                        <div class="skeleton skeleton-text" style="width: 60%;"></div>
+                        <div class="skeleton skeleton-text" style="width: 40%;"></div>
+                    </div>
+                </div>
+                <div class="specialty-row" style="opacity: 0.7;">
+                    <div class="skeleton specialty-img"></div>
+                    <div class="specialty-info" style="width: 100%;">
+                        <div class="skeleton skeleton-text" style="width: 60%;"></div>
+                        <div class="skeleton skeleton-text" style="width: 40%;"></div>
+                    </div>
+                </div>
+                <div class="specialty-row" style="opacity: 0.7;">
+                    <div class="skeleton specialty-img"></div>
+                    <div class="specialty-info" style="width: 100%;">
+                        <div class="skeleton skeleton-text" style="width: 60%;"></div>
+                        <div class="skeleton skeleton-text" style="width: 40%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 50px; text-align: center;">
+            <a href="menus.html" class="cta-link">View Full Menu (အားလုံးကြည့်ရန်) &rarr;</a>
+        </div>
+    </section>
+
+    <!-- Contact Us Section -->
+    <section class="contact-section">
+        <h2>Contact Us <span style="font-size: 0.6em; font-weight: normal; color: #555;">(ဆက်သွယ်ရန်)</span></h2>
+        <div class="contact-info">
+            <div class="contact-item">
+                <h4>Address (လိပ်စာ)</h4>
+                <p>No. 123, Tea Street, Yangon, Myanmar</p>
+            </div>
+            <div class="contact-item">
+                <h4>Phone (ဖုန်း)</h4>
+                <p>+95 9 123 456 789</p>
+            </div>
+            <div class="contact-item">
+                <h4>Hours (အချိန်)</h4>
+                <p>7:00 AM - 9:00 PM</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sections -->
+
+    <footer>
+        <div>Serene Brews &copy; 2024</div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Specific logic for Index to load "Special" items
+        async function loadSpecialties() {
+            // Select items where 'is_special' is TRUE
+            const { data, error } = await _supabase
+                .from('menu_items')
+                .select('*')
+                .eq('is_special', true);
+
+            const container = document.getElementById('specialties-container');
+            // Remove skeleton
+            const skeleton = document.getElementById('skeleton-container');
+            if (skeleton) skeleton.remove();
+
+            if (error) {
+                console.error('Error fetching specials:', error);
+                container.innerHTML = 'Error loading specials';
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                container.innerHTML = `
+                    <p style="text-align: center; padding: 40px; color: #888;">
+                        Today's specials haven't been posted yet.<br>
+                        <span style="font-size: 0.9em;">ယနေ့အတွက် အထူးအစီအစဉ် မရှိသေးပါ။</span>
+                    </p>
+                `;
+                return;
+            }
+
+            // Render Items
+            container.innerHTML = data.map(item => `
+                <div class="specialty-row">
+                    <img src="${item.image_url || 'https://placehold.co/150x150?text=No+Image'}" 
+                         alt="${item.name_mm}" class="specialty-img">
+                    <div class="specialty-info">
+                        <h3>${item.name_mm}</h3>
+                        <p>${item.description_mm || ''}</p>
+                    </div>
+                    <div class="specialty-price">${item.price} Ks</div>
+                </div>
+            `).join('');
+        }
+
+        loadSpecialties();
+        loadVibes();
+
+        async function loadVibes() {
+            const grid = document.getElementById('vibes-grid');
+            if (!grid) return; // Element doesn't exist on this page
+
+            const { data, error } = await _supabase
+                .from('vibes')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(6);
+
+            if (error) {
+                console.error("Error loading vibes:", error);
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1;">No vibes yet. Be the first!</p>';
+                return;
+            }
+
+            grid.innerHTML = data.map(vibe => `
+                <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                    <div style="font-weight: bold; color: var(--accent-color); margin-bottom: 5px;">${vibe.username}</div>
+                    <p style="color: #444; font-size: 0.95rem;">${vibe.content}</p>
+                    <div style="font-size: 0.7rem; color: #888; margin-top: 10px; text-align: right;">${new Date(vibe.created_at).toLocaleDateString()}</div>
+                </div>
+            `).join('');
+        }
+
+        async function postVibe() {
+            const name = document.getElementById('vibe-name').value;
+            const content = document.getElementById('vibe-content').value;
+
+            if (!name || !content) {
+                alert("Please fill in both fields");
+                return;
+            }
+
+            const { error } = await _supabase.from('vibes').insert([{ username: name, content: content }]);
+
+            if (error) {
+                alert("Error posting: " + error.message);
+            } else {
+                document.getElementById('vibe-content').value = '';
+                loadVibes(); // Reload
+            }
+        }
+
+        // Auto-Slide Logic
+        // Auto-Slide Logic
+        const slider = document.getElementById('vibe-slider');
+        let scrollAmount = 0;
+        let isPaused = false;
+
+        // Pause on interaction (hover or touch)
+        if (slider) {
+            slider.addEventListener('mouseenter', () => isPaused = true);
+            slider.addEventListener('mouseleave', () => isPaused = false);
+            slider.addEventListener('touchstart', () => isPaused = true);
+            slider.addEventListener('touchend', () => isPaused = false);
+        }
+
+        // Auto slide every 2 seconds
+        setInterval(() => {
+            if (!slider || isPaused) return;
+
+            const slideWidth = slider.clientWidth;
+            const maxScroll = slider.scrollWidth - slideWidth;
+
+            // Increment scroll position
+            scrollAmount += slideWidth;
+
+            // If we've scrolled past the end, reset to 0
+            if (scrollAmount > maxScroll + 10) {
+                scrollAmount = 0;
+            }
+
+            slider.scrollTo({
+                top: 0,
+                left: scrollAmount,
+                behavior: 'smooth'
+            });
+        }, 2000);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback - Serene Brews</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            background: #f8f9fa;
+        }
+
+        .feedback-container {
+            max-width: 600px;
+            margin: 100px auto 40px;
+            padding: 40px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .rating-stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .star {
+            font-size: 40px;
+            cursor: pointer;
+            color: #ddd;
+            transition: color 0.2s;
+        }
+
+        .star.active {
+            color: #ffc107;
+        }
+
+        .submit-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">Serene Brews</div>
+        <div class="menu-toggle" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="menus.html">Menu</a>
+            <a href="vibes.html">Stories</a>
+            <a href="feedback.html" class="active">Feedback</a>
+        </div>
+    </nav>
+
+    <div class="feedback-container">
+        <h2 style="margin-bottom: 10px;">We Value Your Feedback</h2>
+        <p style="color: #666; margin-bottom: 30px;">Help us brew better.</p>
+
+        <form id="feedback-form">
+            <div class="rating-stars" id="star-container">
+                <span class="star" data-value="1">★</span>
+                <span class="star" data-value="2">★</span>
+                <span class="star" data-value="3">★</span>
+                <span class="star" data-value="4">★</span>
+                <span class="star" data-value="5">★</span>
+            </div>
+            <input type="hidden" id="rating-value" value="0">
+
+
+
+            <div class="form-group">
+                <textarea id="fb-message" rows="5" placeholder="Your suggestions or experience..." required
+                    style="width: 100%; padding: 15px; background: #fcfcfc; border: 1px solid #eee; border-radius: 10px; font-family:inherit; resize: none;"></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submit-btn">Send Feedback</button>
+        </form>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Star Logic
+        let currentRating = 0;
+        const stars = document.querySelectorAll('.star');
+
+        stars.forEach(star => {
+            star.addEventListener('mouseover', () => highlight(star.dataset.value));
+            star.addEventListener('mouseout', () => highlight(currentRating));
+            star.addEventListener('click', () => {
+                currentRating = star.dataset.value;
+                document.getElementById('rating-value').value = currentRating;
+                highlight(currentRating);
+            });
+        });
+
+        function highlight(value) {
+            stars.forEach(s => {
+                s.classList.toggle('active', s.dataset.value <= value);
+            });
+        }
+
+        // Submit Logic
+        document.getElementById('feedback-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const rating = parseInt(document.getElementById('rating-value').value);
+            if (rating === 0) return alert("Please leave a star rating!");
+
+            const btn = document.getElementById('submit-btn');
+            btn.textContent = "Sending...";
+            btn.disabled = true;
+
+            const feedback = {
+                name: 'Anonymous',
+                message: document.getElementById('fb-message').value,
+                rating: rating
+            };
+
+            const { error } = await _supabase.from('feedbacks').insert([feedback]);
+
+            if (error) {
+                alert("Error sending feedback: " + error.message);
+                btn.textContent = "Try Again";
+                btn.disabled = false;
+            } else {
+                document.querySelector('.feedback-container').innerHTML = `
+                    <div style="padding: 40px 0;">
+                        <h2 style="color: var(--accent-leaf);">Thank You! 🍃</h2>
+                        <p>Your feedback helps us grow.</p>
+                        <a href="index.html" class="cta-link" style="display:inline-block; margin-top:20px;">Back Home</a>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+
+</html>

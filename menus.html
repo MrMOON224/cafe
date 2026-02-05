@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - Serene Brews</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">Serene Brews</div>
+        <div class="menu-toggle" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></div>
+        <div class="nav-links">
+            <a href="index.html">Home (ပင်မ)</a>
+            <a href="menus.html">Menu (မီနူး)</a>
+            <a href="track.html">Status (အော်ဒါ)</a>
+            <a href="vibes.html">Stories</a>
+            <a href="feedback.html">Feedback</a>
+        </div>
+    </nav>
+
+    <header class="section" style="padding-top: 120px; text-align: center;">
+        <h2>Full Menu <span
+                style="font-size: 0.6em; color: var(--text-secondary); font-weight: 400;">(မီနူးအကုန်)</span></h2>
+        <p>Crafted with love and tradition. (မေတ္တာဖြင့် ဖျော်စပ်ထားပါသည်။)</p>
+    </header>
+
+    <main class="section">
+        <!-- Category: Tea & Coffee -->
+        <div class="menu-category" id="tea-category">
+            <h3 class="category-title sticky-header">Tea & Coffee <span
+                    style="font-size: 0.7em; color: #888;">(လက်ဖက်ရည်နှင့် ကော်ဖီ)</span></h3>
+            <div class="menu-list" id="tea-items">
+                <!-- Loaded from Supabase -->
+                <div id="skeleton-tea"></div>
+                <script>document.getElementById('skeleton-tea').innerHTML = getSkeletonHTML(3);</script>
+            </div>
+        </div>
+
+        <!-- Category: Traditional Snacks -->
+        <div class="menu-category" id="food-category" style="margin-top: 60px;">
+            <h3 class="category-title sticky-header">Traditional Snacks <span
+                    style="font-size: 0.7em; color: #888;">(မြန်မာ့ရိုးရာ အစားအစာ)</span></h3>
+            <div class="menu-list" id="food-items">
+                <!-- Loaded from Supabase -->
+                <div id="skeleton-food"></div>
+                <script>document.getElementById('skeleton-food').innerHTML = getSkeletonHTML(3);</script>
+            </div>
+        </div>
+    </main>
+
+    <!-- Shopping Cart Floating Button -->
+    <div id="cart-button" onclick="toggleCart()"
+        style="position: fixed; bottom: 30px; right: 30px; background: var(--accent-color); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 100; transition: all 0.3s;">
+        <span style="font-size: 1.5rem;"><i class="fa-solid fa-cart-shopping"></i></span>
+        <span id="cart-count"
+            style="position: absolute; top: -5px; right: -5px; background: #f44336; color: white; border-radius: 50%; width: 24px; height: 24px; display: none; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold;">0</span>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar"
+        style="position: fixed; right: -400px; top: 0; width: 400px; height: 100vh; background: white; box-shadow: -4px 0 12px rgba(0,0,0,0.1); z-index: 1000; transition: right 0.3s; overflow-y: auto;">
+        <div
+            style="padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: white; z-index: 10;">
+            <h3 style="margin: 0;">🛒 Your Cart</h3>
+            <button onclick="toggleCart()"
+                style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">×</button>
+        </div>
+        <div id="cart-items" style="padding: 20px;">
+            <p style="text-align: center; color: #999;">Your cart is empty</p>
+        </div>
+        <div id="cart-footer"
+            style="position: sticky; bottom: 0; background: white; padding: 20px; border-top: 2px solid #eee; display: none;">
+            <div
+                style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 1.2rem; font-weight: bold;">
+                <span>Total:</span>
+                <span id="cart-total">0 Ks</span>
+            </div>
+            <button onclick="proceedToCheckout()" class="cta-link"
+                style="width: 100%; text-align: center; padding: 15px; margin: 0;">Proceed to Checkout →</button>
+        </div>
+    </div>
+
+    <!-- Cart Overlay -->
+    <div id="cart-overlay" onclick="toggleCart()"
+        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; display: none;">
+    </div>
+
+    <footer>
+        <div>Serene Brews &copy; 2024</div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Shopping Cart State
+        let cart = JSON.parse(localStorage.getItem('teaShopCart')) || [];
+
+        function updateCartUI() {
+            const cartCount = document.getElementById('cart-count');
+            const cartItems = document.getElementById('cart-items');
+            const cartFooter = document.getElementById('cart-footer');
+            const cartTotal = document.getElementById('cart-total');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            // Update count badge
+            if (totalItems > 0) {
+                cartCount.textContent = totalItems;
+                cartCount.style.display = 'flex';
+            } else {
+                cartCount.style.display = 'none';
+            }
+
+            // Update cart items
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; color: #999; padding: 40px 0;">Your cart is empty</p>';
+                cartFooter.style.display = 'none';
+            } else {
+                cartItems.innerHTML = cart.map(item => `
+                    <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                            <div style="flex: 1;">
+                                <div style="font-weight: 600; margin-bottom: 5px;">${item.name}</div>
+                                <div style="color: var(--accent-color); font-weight: 600;">${item.price} Ks</div>
+                            </div>
+                            <button onclick="removeFromCart('${item.id}')" style="background: #ffebee; color: #f44336; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <button onclick="updateQuantity('${item.id}', -1)" style="background: #e0e0e0; border: none; width: 30px; height: 30px; border-radius: 5px; cursor: pointer; font-weight: bold;"><i class="fa-solid fa-minus"></i></button>
+                            <span style="min-width: 30px; text-align: center; font-weight: 600;">${item.quantity}</span>
+                            <button onclick="updateQuantity('${item.id}', 1)" style="background: var(--accent-color); color: white; border: none; width: 30px; height: 30px; border-radius: 5px; cursor: pointer; font-weight: bold;"><i class="fa-solid fa-plus"></i></button>
+                            <span style="margin-left: auto; font-weight: 600;">${item.price * item.quantity} Ks</span>
+                        </div>
+                    </div>
+                `).join('');
+                cartFooter.style.display = 'block';
+                cartTotal.textContent = totalPrice + ' Ks';
+            }
+
+            // Save to localStorage
+            localStorage.setItem('teaShopCart', JSON.stringify(cart));
+        }
+
+        function addToCart(item) {
+            const existing = cart.find(i => i.id === item.id);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ ...item, quantity: 1 });
+            }
+            updateCartUI();
+
+            // Show feedback
+            const btn = event.target;
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Added';
+            btn.style.background = '#4caf50';
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.style.background = '';
+            }, 1000);
+        }
+
+        function updateQuantity(id, change) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(id);
+                } else {
+                    updateCartUI();
+                }
+            }
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(i => i.id !== id);
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            const isOpen = sidebar.style.right === '0px';
+
+            if (isOpen) {
+                sidebar.style.right = '-400px';
+                overlay.style.display = 'none';
+            } else {
+                sidebar.style.right = '0px';
+                overlay.style.display = 'block';
+            }
+        }
+
+        function proceedToCheckout() {
+            if (cart.length === 0) return;
+
+            // Store cart in sessionStorage for order page
+            sessionStorage.setItem('checkoutCart', JSON.stringify(cart));
+            window.location.href = 'order.html';
+        }
+
+        async function loadMenu() {
+            const { data, error } = await _supabase
+                .from('menu_items')
+                .select('*');
+
+            if (error) {
+                console.error('Error fetching menu:', error);
+                return;
+            }
+
+            const teaContainer = document.getElementById('tea-items');
+            const foodContainer = document.getElementById('food-items');
+
+            // Clear skeletons
+            teaContainer.innerHTML = '';
+            foodContainer.innerHTML = '';
+
+            // Categorize
+            const teas = data.filter(item => item.category === 'Tea' || item.category === 'Coffee');
+            const foods = data.filter(item => item.category === 'Food' || item.category === 'Snack');
+
+            const renderItem = (item) => `
+                <div class="menu-card">
+                    <img src="${item.image_url || 'https://placehold.co/400x300?text=No+Image'}" alt="${item.name_mm}" class="menu-card-image">
+                    <div class="menu-card-content">
+                        <h3 class="menu-card-title">${item.name_mm}</h3>
+                        <p class="menu-card-description">${item.description_mm || ''}</p>
+                        <div class="menu-card-footer">
+                            <span class="price-badge">${item.price} Ks</span>
+                            <button onclick='addToCart(${JSON.stringify({ id: item.id, name: item.name_mm, price: item.price })})' class="order-btn" style="border: none; cursor: pointer;">Add to Cart <i class="fa-solid fa-cart-plus"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            teaContainer.innerHTML = teas.length > 0 ? `<div class="menu-grid">${teas.map(renderItem).join('')}</div>` : '<p>No items found.</p>';
+            foodContainer.innerHTML = foods.length > 0 ? `<div class="menu-grid">${foods.map(renderItem).join('')}</div>` : '<p>No items found.</p>';
+        }
+
+        loadMenu();
+        updateCartUI();
+    </script>
+</body>
+
+</html>

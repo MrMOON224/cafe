@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Setup Data</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</head>
+
+<body>
+    <h1>Setting up data...</h1>
+    <div id="status">Running...</div>
+    <script>
+        const sampleItems = [
+            {
+                name_mm: 'ပုံမှန် လက်ဖက်ရည်',
+                category: 'Tea',
+                price: 1500,
+                image_url: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?q=80&w=2121&auto=format&fit=crop',
+                description_mm: 'ကောင်းမွန်သော နို့ဆီလက်ဖက်ရည် (ပုံမှန်)',
+                is_special: true
+            },
+            {
+                name_mm: 'မုန့်ဟင်းခါး',
+                category: 'Food',
+                price: 2500,
+                image_url: 'https://images.unsplash.com/photo-1626804475297-411dbcc9c8c3?q=80&w=2070&auto=format&fit=crop',
+                description_mm: 'မြန်မာ့ရိုးရာ မုန့်ဟင်းခါး (အကြော်ပါ)',
+                is_special: true
+            },
+            {
+                name_mm: 'နန်းကြီးသုပ်',
+                category: 'Food',
+                price: 3000,
+                image_url: 'https://images.unsplash.com/photo-1603082531737-19642dd0c679?q=80&w=2070&auto=format&fit=crop',
+                description_mm: 'ကြက်သားအနှစ်ဖြင့် နယ်ထားသော နန်းကြီးသုပ်',
+                is_special: false
+            },
+            {
+                name_mm: 'အီကြာကွေး',
+                category: 'Snack',
+                price: 500,
+                image_url: 'https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?q=80&w=1974&auto=format&fit=crop',
+                description_mm: 'လက်ဖက်ရည်နှင့် တွဲဖက်စားသုံးရန် အကောင်းဆုံး',
+                is_special: false
+            },
+            {
+                name_mm: 'ရှမ်းခေါက်ဆွဲ',
+                category: 'Food',
+                price: 2800,
+                image_url: 'https://images.unsplash.com/photo-1594910609659-c292f7634f19?q=80&w=2070&auto=format&fit=crop',
+                description_mm: 'တို့ဖူးနွေးနှင့် တွဲဖက်ထားသော ရှမ်းအစားအစာ',
+                is_special: true
+            },
+            {
+                name_mm: 'ကော်ဖီမဲ',
+                category: 'Coffee',
+                price: 1200,
+                image_url: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=2070&auto=format&fit=crop',
+                description_mm: 'လတ်ဆတ်သော ကော်ဖီစေ့မှ ကြိတ်ထားသည်',
+                is_special: false
+            }
+        ];
+
+        async function runSetup() {
+            try {
+                // Check if items essentially exist
+                const { count } = await _supabase.from('menu_items').select('*', { count: 'exact', head: true });
+
+                if (count > 0) {
+                    document.getElementById('status').innerText = 'Items already exist. Skipping insert.';
+                    return;
+                }
+
+                const { error } = await _supabase.from('menu_items').insert(sampleItems);
+
+                if (error) {
+                    throw error;
+                }
+
+                document.getElementById('status').innerText = 'Success! Data inserted.';
+            } catch (err) {
+                document.getElementById('status').innerText = 'Error: ' + err.message;
+                console.error(err);
+            }
+        }
+
+        // Wait a bit for Supabase to init if needed, though script.js runs immediately
+        setTimeout(runSetup, 1000);
+    </script>
+</body>
+
+</html>

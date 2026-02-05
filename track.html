@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order - Serene Brews</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">Serene Brews</div>
+        <div class="menu-toggle" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></div>
+        <div class="nav-links">
+            <a href="index.html">Home (ပင်မ)</a>
+            <a href="menus.html">Menu (မီနူး)</a>
+            <a href="track.html">Status (အော်ဒါ)</a>
+            <a href="vibes.html">Stories</a>
+            <a href="feedback.html">Feedback</a>
+        </div>
+    </nav>
+
+    <header class="section" style="padding-top: 120px; text-align: center;">
+        <h2>Track Your Order <span
+                style="font-size: 0.6em; color: var(--text-secondary); font-weight: 400;">(အော်ဒါအခြေအနေကြည့်ရန်)</span>
+        </h2>
+    </header>
+
+    <main class="section" style="max-width: 600px; margin: 0 auto; text-align: center;">
+        <div id="track-input-area" style="margin-bottom: 40px;">
+            <p>Enter your phone number to see current orders.</p>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <input type="tel" id="track-phone" placeholder="09xxxxxxx"
+                    style="flex: 1; padding: 12px; border: 1px solid var(--border-soft); border-radius: 8px;">
+                <button onclick="fetchOrders()" class="cta-link" style="margin-top: 0;">Search (ရှာရန်)</button>
+            </div>
+        </div>
+
+        <div id="orders-display-area" style="text-align: left;">
+            <!-- Orders will be listed here -->
+            <p style="text-align: center; color: #888;">No orders found yet.</p>
+        </div>
+    </main>
+
+    <footer>
+        <div>Serene Brews &copy; 2024</div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Auto-fill phone if available
+        document.getElementById('track-phone').value = localStorage.getItem('user-phone') || '';
+
+        if (localStorage.getItem('user-phone')) {
+            fetchOrders();
+        }
+
+        async function fetchOrders() {
+            const phone = document.getElementById('track-phone').value;
+            if (!phone) return;
+
+            const display = document.getElementById('orders-display-area');
+            display.innerHTML = '<p style="text-align: center;">Checking...</p>';
+
+            const { data, error } = await _supabase
+                .from('orders')
+                .select('*')
+                .eq('customer_phone', phone)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                display.innerHTML = '<p style="text-align: center; color: red;">Error fetching orders.</p>';
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                display.innerHTML = '<div style="text-align: center; color: #888; padding: 40px;"><p style="font-size: 3rem; margin-bottom: 10px;"><i class="fa-solid fa-file-circle-xmark"></i></p><p>No orders found for this number.</p></div>';
+                return;
+            }
+
+            display.innerHTML = data.map(order => `
+                <div class="specialty-row" style="background: var(--bg-alt); padding: 25px; border-radius: 12px; border-bottom: none; margin-bottom: 15px;">
+                    <div style="flex: 1;">
+                        <h4 style="color: var(--accent-leaf);">Order #${order.id.slice(0, 8)}</h4>
+                        <p style="font-size: 0.8rem; color: #888;">Placed on: ${new Date(order.created_at).toLocaleString()}</p>
+                        <p style="margin-top: 10px;"><b>Price:</b> ${order.total_price} Ks</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="background: ${getStatusColor(order.status)}; color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; text-transform: uppercase;">
+                            ${order.status}
+                        </div>
+                        <p style="font-size: 0.7rem; margin-top: 5px;">${translateStatus(order.status)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusColor(status) {
+            switch (status) {
+                case 'pending': return '#f39c12';
+                case 'preparing': return '#3498db';
+                case 'delivery': return '#9b59b6';
+                case 'completed': return '#27ae60';
+                case 'cancelled': return '#e74c3c';
+                default: return '#95a5a6';
+            }
+        }
+
+        function translateStatus(status) {
+            switch (status) {
+                case 'pending': return 'အတည်ပြုရန်စောင့်နေဆဲ';
+                case 'preparing': return 'ပြင်ဆင်နေပါသည်';
+                case 'delivery': return 'ပို့ဆောင်နေပါသည်';
+                case 'completed': return 'ရောက်ရှိသွားပါပြီ';
+                case 'cancelled': return 'ပယ်ဖျက်လိုက်ပါသည်';
+                default: return '-';
+            }
+        }
+    </script>
+</body>
+
+</html>
